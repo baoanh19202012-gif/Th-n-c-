@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thần Cơ Đoán Mệnh</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: radial-gradient(circle, #140028, #000);
+    color: white;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* container */
+.container {
+    text-align: center;
+}
+
+/* tiêu đề */
+h1 {
+    color: #ff66ff;
+    text-shadow: 0 0 20px #ff00cc;
+}
+
+/* box to hơn */
+.box {
+    background: rgba(255,255,255,0.05);
+    padding: 30px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 0 25px #ff00cc;
+}
+
+/* input */
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: none;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-size: 16px;
+}
+
+/* button */
+button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(45deg, #ff00cc, #6600ff);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* loading */
+#loading {
+    display: none;
+    margin-top: 15px;
+}
+
+.progress {
+    width: 100%;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 10px;
+    width: 0%;
+    background: linear-gradient(90deg, #ff00cc, #6600ff);
+}
+
+/* result */
+#result {
+    display: none;
+    margin-top: 20px;
+    font-size: 18px;
+    animation: glow 1.2s infinite alternate;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 5px #fff; }
+    to { text-shadow: 0 0 20px #ff00cc; }
+}
+
+/* credit */
+.credit {
+    margin-top: 15px;
+    color: #aaa;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🔮 Thần Cơ Đoán Mệnh 🔮</h1>
+
+    <div class="box">
+        <input id="name" placeholder="Nhập tên">
+        <input id="dob" placeholder="Ngày sinh (VD: 1/1/2026)">
+        <input id="zodiac" placeholder="Cung hoàng đạo">
+
+        <button onclick="predict()">Khai mở thiên cơ</button>
+
+        <div id="loading">
+            <p>Đang bói mệnh... <span id="percent">0%</span></p>
+            <div class="progress">
+                <div class="progress-bar" id="bar"></div>
+            </div>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <div class="credit">cre: Thiên cơ đoán mệnh</div>
+</div>
+
+<script>
+function predict() {
+    let name = document.getElementById("name").value.trim();
+    let dob = document.getElementById("dob").value.trim();
+    let zodiac = document.getElementById("zodiac").value.trim();
+
+    if (!name || !dob || !zodiac) {
+        alert("Nhập đầy đủ thông tin!");
+        return;
+    }
+
+    let parts = dob.split("/");
+    if (parts.length !== 3) {
+        alert("Ngày sinh phải dạng: 1/1/2026");
+        return;
+    }
+
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("result").style.display = "none";
+
+    let percent = 0;
+    let bar = document.getElementById("bar");
+
+    let interval = setInterval(() => {
+        percent++;
+        document.getElementById("percent").innerText = percent + "%";
+        bar.style.width = percent + "%";
+
+        if (percent >= 100) {
+            clearInterval(interval);
+            showResult(name, dob, zodiac);
+        }
+    }, 25);
+}
+
+function showResult(name, dob, zodiac) {
+    let age;
+    let reason;
+
+    if (
+        name.toLowerCase() === "nguyễn bảo anh" &&
+        dob === "10/1/2012" &&
+        zodiac.toLowerCase() === "ma kết"
+    ) {
+        age = 1000;
+        reason = "Bất tử";
+    } else {
+        age = Math.floor(Math.random() * 100) + 1;
+
+        let reasons = [
+            "do số mệnh đã an bài từ trước",
+            "vì vận khí suy yếu theo năm tháng",
+            "do một biến cố bất ngờ trong cuộc sống",
+            "vì năng lượng tinh thần dần cạn kiệt",
+            "do chịu ảnh hưởng của thiên tượng",
+            "vì một bước ngoặt lớn không thể tránh",
+            "do duyên số đã tới hồi kết thúc",
+            "vì chu kỳ sinh mệnh đã hoàn tất"
+        ];
+
+        reason = reasons[Math.floor(Math.random() * reasons.length)];
+    }
+
+    let parts = dob.split("/");
+    let day = parseInt(parts[0]);
+    let month = parseInt(parts[1]);
+    let year = parseInt(parts[2]);
+
+    let deathYear = year + age;
+
+    document.getElementById("loading").style.display = "none";
+
+    let resultDiv = document.getElementById("result");
+    resultDiv.innerHTML = `
+        ✨ Thiên cơ đã hé lộ ✨<br><br>
+        Tuổi thọ: <b>${age} tuổi</b><br>
+        Ngày mất: <b>${day}/${month}/${deathYear}</b><br><br>
+        🔮 Lý do: <i>${reason}</i>
+    `;
+    resultDiv.style.display = "block";
+}
+</script>
+
+</body>
+  </html>
